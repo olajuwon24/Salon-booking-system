@@ -10,7 +10,7 @@ const Booking = sequelize.define('Booking', {
     customerId:{
         type: DataTypes.UUID,
         references:{
-            model: User,
+            model: 'User',
             key: 'id'
         },
         allowNull: false
@@ -18,7 +18,7 @@ const Booking = sequelize.define('Booking', {
     providerId:{
         type: DataTypes.UUID,
         references:{
-            model: User,
+            model: 'User',
             key: 'id'
         },
         allowNull: false
@@ -26,7 +26,7 @@ const Booking = sequelize.define('Booking', {
     serviceId:{
        type: DataTypes.INTEGER,
         references:{
-            model: Service,
+            model: 'Service',
             key: 'id'
         },
         allowNull: false

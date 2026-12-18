@@ -27,7 +27,7 @@ const Service = sequelize.define('Service',{
     providerId:{
         type: DataTypes.UUID,
         references:{
-            model: User,
+            model: 'User',
             key: 'id'
         },
         allowNull: false
