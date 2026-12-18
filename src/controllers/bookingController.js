@@ -65,3 +65,100 @@ exports.createBooking = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+exports.getBookings = async (req, res) => {
+  try {
+    let where = {};
+    if (req.user.role === 'customer') where = { customerId: req.user.id };
+    if (req.user.role === 'provider') where = { providerId: req.user.id };
+
+    const bookings = await Booking.findAll({ where, order: [['startAt', 'ASC']] });
+    return res.status(200).json({ bookings });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.cancelBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    if (req.user.role === 'customer') {
+      if (booking.customerId !== req.user.id) {
+        return res.status(403).json({ message: 'Not your booking' });
+      }
+      const twoHours = 2 * 60 * 60 * 1000;
+      if (booking.startAt.getTime() - Date.now() < twoHours) {
+        return res.status(403).json({ message: 'Too late to cancel' });
+      }
+    }
+
+    if (booking.status === 'cancelled' || booking.status === 'completed') {
+      return res.status(400).json({ message: 'Booking cannot be cancelled' });
+    }
+
+    booking.status = 'cancelled';
+    await booking.save();
+    return res.status(200).json({ booking });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+const allowedChanges = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+};
+
+exports.updateBookingStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    // rule 6: only the assigned stylist (or an admin)
+    if (req.user.role === 'provider' && booking.providerId !== req.user.id) {
+      return res.status(403).json({ message: 'Not your booking' });
+    }
+
+    // rule 7: only valid changes
+    if (!allowedChanges[booking.status] || !allowedChanges[booking.status].includes(status)) {
+      return res.status(400).json({
+        message: `Cannot change from ${booking.status} to ${status}`,
+      });
+    }
+
+    booking.status = status;
+    await booking.save();
+    return res.status(200).json({ booking });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getBookingById = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    const isOwner = booking.customerId === req.user.id;
+    const isProvider = booking.providerId === req.user.id;
+    if (req.user.role !== 'admin' && !isOwner && !isProvider) {
+      return res.status(403).json({ message: 'Not allowed' });
+    }
+
+    return res.status(200).json({ booking });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
