@@ -1,13 +1,15 @@
 const {Router} = require('express');
+const validate  = require("../middleware/validate");
 const router = Router();
 require('dotenv').config()
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { registerSchema, loginSchema } = require('../validators/schemas');
 
 
 
-router.post('/auth/register', async(req, res)=>{
+router.post('/auth/register', validate(registerSchema),async(req, res)=>{
     try {
         const {body:{
             name, email, password
@@ -32,7 +34,7 @@ router.post('/auth/register', async(req, res)=>{
     }
 })
 
-router.post('/auth/login', async(req, res)=>{
+router.post('/auth/login', validate(loginSchema),async(req, res)=>{
     try {
         const {body:{
             email, password
