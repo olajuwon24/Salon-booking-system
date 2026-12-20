@@ -7,8 +7,8 @@
     "test": "jest --runInBand --forceExit",
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "migrate": "sequelize-cli db:migration",
-    "undo": "sequelize-cli db:migration:undo"
+    "migrate": "sequelize-cli db:migrate",
+    "undo": "sequelize-cli db:migrate:undo"
   },
   "keywords": [],
   "author": "",
