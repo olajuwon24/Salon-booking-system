@@ -46,8 +46,6 @@ stylist's row, checks for overlapping bookings, then saves. If two requests
 arrive at the same moment, the second waits and then receives 409 Conflict.
 A Jest test sends two simultaneous requests and expects one 201 and one 409.
 
-## Postman
-The collection is in `postman/collection.json`.
 
 ## Live API
-[paste your Render URL here after deploying]
+https://salon-booking-system-tnuv.onrender.com
