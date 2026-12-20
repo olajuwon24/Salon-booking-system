@@ -1,3 +1,12 @@
+const { Op } = require('sequelize');
+const sequelize = require('../config/db');
+const Booking = require('../models/Booking');
+const Service = require('../models/Service');
+const Availability = require('../models/Availability');
+const User = require('../models/User');
+
+
+
 exports.createBooking = async (req, res) => {
   try {
     const { serviceId, startAt } = req.body;
