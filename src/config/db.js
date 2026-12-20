@@ -3,6 +3,9 @@ const { Sequelize } = require('sequelize');
 
 let sequelize;
 
+console.log('DATABASE_URL set?', Boolean(process.env.DATABASE_URL));
+console.log('DB_HOST:', process.env.DB_HOST);
+
 if (process.env.DATABASE_URL) {
   sequelize = new Sequelize(process.env.DATABASE_URL, {
     dialect: 'postgres',
