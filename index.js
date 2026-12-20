@@ -8,7 +8,7 @@ const startServer = async () => {
     const PORT = process.env.PORT || 5000;
     app.listen(PORT, () => console.log('Server is now active on port:', PORT));
   } catch (error) {
-    console.log('Something went wrong:', error.message);
+    console.log('Something went wrong:', error);
     process.exit(1);
   }
 };
